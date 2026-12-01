@@ -1,1 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matemática Bilíngue (Menu de Aulas) - Casa Bilíngue Kids</title>
+    <!-- Tailwind CSS para layout responsivo moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes oficiais da identidade Casa Bilíngue Kids -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           ESTILOS GLOBAIS & IDENTIDADE VISUAL CASA BILÍNGUE KIDS
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+        }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at 12% 10%, #e0f2fe 0%, #f0fdf4 38%, #f5f3ff 74%, #fff7ed 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .kids-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Símbolos matemáticos flutuantes suaves no fundo */
+        .bg-math-decor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.14;
+            user-select: none;
+        }
+
+        .float-symbol {
+            position: absolute;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            animation: floatSlow 9s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-16px) rotate(8deg); }
+        }
+
+        /* Botões de navegação principais */
+        .btn-nav-main {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-nav-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(15, 23, 42, 0.18);
+        }
+        .btn-nav-main:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.18);
+        }
+
+        /* =========================================================
+           QUADRADÕES DE AULA (BOTÕES GRANDES INTERATIVOS 3D)
+           ========================================================= */
+        .math-tile-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 30px;
+            padding: 20px;
+            text-decoration: none;
+            color: #1e293b;
+            background: #ffffff;
+            border: 3px solid var(--tile-border);
+            box-shadow: 0 9px 0 var(--tile-shadow), 0 14px 28px rgba(15, 23, 42, 0.08);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+            min-height: 335px;
+            overflow: hidden;
+        }
+
+        /* Brilho sutil superior no quadradão */
+        .math-tile-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 11px;
+            background: var(--tile-gradient);
+        }
+
+        /* Marca d'água suave no canto inferior */
+        .math-tile-card::after {
+            content: attr(data-symbol);
+            position: absolute;
+            right: -8px;
+            bottom: 34px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 6.2rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--tile-accent);
+            opacity: 0.07;
+            pointer-events: none;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .math-tile-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 0 var(--tile-shadow), 0 24px 38px rgba(15, 23, 42, 0.14);
+        }
+
+        .math-tile-card:hover::after {
+            transform: scale(1.12) rotate(-8deg);
+            opacity: 0.12;
+        }
+
+        .math-tile-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 var(--tile-shadow), 0 8px 16px rgba(15, 23, 42, 0.1);
+        }
+
+        /* Círculo da ilustração SVG */
+        .tile-icon-ring {
+            width: 96px;
+            height: 96px;
+            border-radius: 26px;
+            background: var(--tile-soft);
+            border: 3px solid var(--tile-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            margin: 8px auto 12px auto;
+            box-shadow: inset 0 4px 10px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(15, 23, 42, 0.06);
+            transition: transform 0.25s ease;
+        }
+
+        .math-tile-card:hover .tile-icon-ring {
+            transform: scale(1.08) rotate(-3deg);
+        }
+
+        .tile-icon-ring svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.12));
+        }
+
+        /* Botão de áudio dentro do cartão (não dispara navegação) */
+        .tile-audio-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid var(--tile-border);
+            color: var(--tile-accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+            transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+            z-index: 5;
+        }
+        .tile-audio-btn:hover {
+            background: var(--tile-accent);
+            color: #ffffff;
+            transform: scale(1.12);
+        }
+        .tile-audio-btn.speaking {
+            background: var(--tile-accent);
+            color: #ffffff;
+            animation: pulseRing 0.9s infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        /* Selo de botão de ação no rodapé do quadradão */
+        .tile-cta {
+            background: var(--tile-gradient);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 0.96rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+            transition: filter 0.2s ease, gap 0.2s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .math-tile-card:hover .tile-cta {
+            filter: brightness(1.06);
+            gap: 12px;
+        }
+
+        /* Selo "Última aula visitada" */
+        .last-visited-pill {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fef08a;
+            color: #854d0e;
+            border: 1.5px solid #facc15;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            z-index: 4;
+            box-shadow: 0 2px 6px rgba(202, 138, 4, 0.2);
+        }
+
+        /* Toast de feedback amigável */
+        .toast-pill {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            z-index: 80;
+            background: #1e293b;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            text-align: center;
+            max-width: 92vw;
+        }
+        .toast-pill.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 pb-16 relative">
+
+    <!-- Elementos matemáticos decorativos no plano de fundo -->
+    <div class="bg-math-decor" aria-hidden="true">
+        <span class="float-symbol text-sky-500 text-6xl" style="top: 6%; left: 5%; animation-delay: 0s;">+</span>
+        <span class="float-symbol text-emerald-500 text-5xl" style="top: 14%; right: 8%; animation-delay: 1.4s;">123</span>
+        <span class="float-symbol text-purple-500 text-6xl" style="top: 42%; left: 3%; animation-delay: 2.2s;">×</span>
+        <span class="float-symbol text-orange-500 text-6xl" style="top: 52%; right: 4%; animation-delay: 0.9s;">÷</span>
+        <span class="float-symbol text-pink-500 text-5xl" style="bottom: 18%; left: 7%; animation-delay: 3.1s;">%</span>
+        <span class="float-symbol text-teal-500 text-6xl" style="bottom: 10%; right: 9%; animation-delay: 1.8s;">△</span>
+    </div>
+
+    <!-- Notificação flutuante suave -->
+    <div id="toast-pill" class="toast-pill" role="status" aria-live="polite"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        <!-- Navegação Topo -->
+        <nav class="flex flex-col sm:flex-row justify-center items-center gap-3 mb-7" aria-label="Navegação principal">
+            <a href="https://espaco-liberdade.github.io/CasaBilingueKids/" class="btn-nav-main bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-7 rounded-full text-center w-full sm:w-auto">
+                <span>🏠</span> Voltar ao Sumário
+            </a>
+            <a href="https://espaco-liberdade.github.io/silabasbilingue/" class="btn-nav-main bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-7 rounded-full text-center w-full sm:w-auto">
+                <span>🔤</span> Menu Sílabas Bilíngue
+            </a>
+        </nav>
+
+        <!-- Cabeçalho Principal -->
+        <header class="text-center mb-9">
+            <div class="inline-flex items-center gap-2 bg-white/90 border-2 border-teal-200 px-4 py-1.5 rounded-full shadow-sm mb-3">
+                <span class="text-lg">🌟</span>
+                <span class="text-xs sm:text-sm font-bold text-teal-700 uppercase tracking-wider">Casa Bilíngue Kids • Autor: Fábio de Almeida</span>
+            </div>
+
+            <h1 class="kids-font text-4xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-teal-600 to-emerald-500 drop-shadow-sm mb-2">
+                MATEMÁTICA BILÍNGUE
+            </h1>
+
+            <p class="text-orange-500 font-semibold italic text-sm sm:text-base md:text-lg mb-4">
+                Brincando com números, contas e formas em Português e Inglês!
+            </p>
+
+            <!-- Barra de Boas-vindas com Áudio + Controle de Velocidade -->
+            <div class="flex flex-wrap justify-center items-center gap-2.5 mt-3">
+                <button onclick="speakWelcome()" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white kids-font font-semibold px-5 py-2.5 rounded-full shadow-md transition active:scale-95 cursor-pointer">
+                    <span>🔊</span> Ouvir Boas-Vindas (PT / EN)
+                </button>
+                <button id="speed-toggle-btn" onclick="toggleSpeechSpeed()" class="inline-flex items-center gap-1.5 bg-white hover:bg-purple-50 text-purple-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full border-2 border-purple-200 shadow-sm transition cursor-pointer">
+                    <span>🐰</span> Voz: Normal
+                </button>
+                <div class="inline-flex items-center gap-1.5 bg-white px-4 py-2.5 rounded-full border-2 border-amber-200 shadow-sm text-xs sm:text-sm font-bold text-amber-700">
+                    <span>🚀</span> 8 Aulas Progressivas
+                </div>
+            </div>
+        </header>
+
+        <!-- Faixa Guia da Trilha -->
+        <div class="bg-white/90 backdrop-blur-md border-2 border-indigo-100 rounded-2xl px-4 py-3 mb-8 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <span class="text-xl">🧭</span>
+                <span>Escolha um <strong>quadradão abaixo</strong> para começar a aula ou toque no <strong>🔊</strong> para ouvir o nome em Português e Inglês!</span>
+            </div>
+            <span class="bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-full border border-indigo-200">
+                Do Nível 1 (Fácil) ao Nível 8 (Avançado)
+            </span>
+        </div>
+
+        <!-- GRADE PRINCIPAL: 4 QUADRADÕES POR LINHA NO DESKTOP (2 LINHAS DE 4 = 8 AULAS) -->
+        <main id="math-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-7" aria-label="Menu de aulas de Matemática Bilíngue">
+            <!-- Cartões injetados dinamicamente via JavaScript -->
+        </main>
+
+        <!-- Nota de Compatibilidade de Áudio (no mesmo padrão do Sumário) -->
+        <section class="mt-14 bg-amber-50/90 border-2 border-amber-200 rounded-3xl p-5 sm:p-6 shadow-sm max-w-3xl mx-auto">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl sm:text-3xl flex-shrink-0">🔊</span>
+                <div>
+                    <h2 class="kids-font text-lg sm:text-xl text-amber-800 mb-1">Dica para o melhor áudio nas aulas</h2>
+                    <p class="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
+                        Para aproveitar os áudios em Português e Inglês e a lousa mágica interativa com perfeição, utilize o <strong>Google Chrome</strong> (Android/PC) ou o <strong>Safari</strong> (iPhone/iPad).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer class="text-center mt-10 pt-6 border-t border-slate-200/80 text-slate-500 text-xs sm:text-sm">
+            <p class="font-semibold text-slate-600 mb-1">Casa Bilíngue Kids — Matemática Bilíngue</p>
+            <p>O jeito mais natural de criar um pequeno bilíngue • Desenvolvido por Fábio de Almeida</p>
+        </footer>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. ILUSTRAÇÕES VETORIAIS EXCLUSIVAS (SVG NÍTIDO PARA CADA AULA)
+           ===================================================================== */
+        const LESSON_SVGS = {
+            numeros: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="14" width="38" height="38" rx="10" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+                <text x="27" y="41" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#ffffff">1</text>
+                <rect x="52" y="8" width="38" height="38" rx="10" fill="#facc15" stroke="#a16207" stroke-width="3"/>
+                <text x="71" y="35" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#78350f">2</text>
+                <rect x="14" y="56" width="38" height="36" rx="10" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+                <text x="33" y="81" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#ffffff">3</text>
+                <rect x="56" y="52" width="38" height="38" rx="10" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+                <text x="75" y="76" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#ffffff">100</text>
+            </svg>`,
+
+            soma: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="42" fill="#d1fae5" stroke="#10b981" stroke-width="3"/>
+                <rect x="40" y="20" width="20" height="60" rx="8" fill="#10b981" stroke="#047857" stroke-width="3"/>
+                <rect x="20" y="40" width="60" height="20" rx="8" fill="#10b981" stroke="#047857" stroke-width="3"/>
+                <rect x="41.5" y="24" width="17" height="52" rx="6" fill="#34d399"/>
+                <rect x="24" y="41.5" width="52" height="17" rx="6" fill="#34d399"/>
+                <circle cx="24" cy="24" r="5" fill="#facc15"/>
+                <circle cx="78" cy="78" r="5" fill="#38bdf8"/>
+            </svg>`,
+
+            subtracao: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="42" fill="#ffe4e6" stroke="#f43f5e" stroke-width="3"/>
+                <rect x="18" y="39" width="64" height="22" rx="10" fill="#f43f5e" stroke="#be123c" stroke-width="3"/>
+                <rect x="23" y="43" width="54" height="10" rx="5" fill="#fb7185"/>
+                <circle cx="30" cy="24" r="6" fill="#fda4af" stroke="#e11d48" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="50" cy="24" r="6" fill="#f43f5e"/>
+                <circle cx="70" cy="24" r="6" fill="#f43f5e"/>
+            </svg>`,
+
+            multiplicacao: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="42" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3"/>
+                <g transform="rotate(45 50 50)">
+                    <rect x="40" y="18" width="20" height="64" rx="8" fill="#8b5cf6" stroke="#5b21b6" stroke-width="3"/>
+                    <rect x="18" y="40" width="64" height="20" rx="8" fill="#8b5cf6" stroke="#5b21b6" stroke-width="3"/>
+                    <rect x="42" y="22" width="16" height="56" rx="6" fill="#a78bfa"/>
+                    <rect x="22" y="42" width="56" height="16" rx="6" fill="#a78bfa"/>
+                </g>
+                <circle cx="50" cy="18" r="4" fill="#facc15"/>
+                <circle cx="50" cy="82" r="4" fill="#facc15"/>
+            </svg>`,
+
+            divisao: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="42" fill="#ffedd5" stroke="#f97316" stroke-width="3"/>
+                <rect x="18" y="41" width="64" height="18" rx="9" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+                <circle cx="50" cy="25" r="10" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+                <circle cx="50" cy="75" r="10" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+                <circle cx="47" cy="22" r="2.8" fill="#fed7aa"/>
+                <circle cx="47" cy="72" r="2.8" fill="#fed7aa"/>
+            </svg>`,
+
+            porcentagem: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="42" fill="#fce7f3" stroke="#ec4899" stroke-width="3"/>
+                <line x1="28" y1="74" x2="72" y2="26" stroke="#db2777" stroke-width="11" stroke-linecap="round"/>
+                <line x1="28" y1="74" x2="72" y2="26" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="31" cy="31" r="12" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+                <circle cx="31" cy="31" r="5" fill="#fce7f3"/>
+                <circle cx="69" cy="69" r="12" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+                <circle cx="69" cy="69" r="5" fill="#fce7f3"/>
+            </svg>`,
+
+            regrade3: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="14" width="32" height="28" rx="8" fill="#6366f1" stroke="#3730a3" stroke-width="2.5"/>
+                <text x="26" y="34" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#ffffff">A</text>
+                <rect x="58" y="14" width="32" height="28" rx="8" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+                <text x="74" y="34" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#ffffff">B</text>
+                <rect x="10" y="58" width="32" height="28" rx="8" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                <text x="26" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#ffffff">C</text>
+                <rect x="58" y="58" width="32" height="28" rx="8" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
+                <text x="74" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="19" fill="#78350f">X</text>
+                <line x1="38" y1="38" x2="62" y2="62" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>
+                <line x1="62" y1="38" x2="38" y2="62" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+            </svg>`,
+
+            geometria: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,10 86,66 14,66" fill="#facc15" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="29" cy="68" r="20" fill="#14b8a6" stroke="#0f766e" stroke-width="3"/>
+                <rect x="52" y="48" width="36" height="36" rx="7" fill="#6366f1" stroke="#3730a3" stroke-width="3"/>
+                <circle cx="24" cy="63" r="4" fill="#99f6e4" opacity="0.8"/>
+            </svg>`
+        };
+
+        /* =====================================================================
+           2. DADOS DAS 8 AULAS DE MATEMÁTICA BILÍNGUE (LINKS OFICIAIS)
+           ===================================================================== */
+        const mathLessons = [
+            {
+                id: 'numeros',
+                num: '01',
+                titlePT: 'Conheça os Números',
+                titleEN: 'Meet the Numbers',
+                desc: 'Conte de 0 a 100 e muito mais, com sons, quantidades e brincadeiras!',
+                level: '⭐ Nível 1',
+                symbol: '123',
+                svgKey: 'numeros',
+                url: 'https://espaco-liberdade.github.io/matematicabilinguenumeros',
+                accent: '#0284c7',
+                border: '#7dd3fc',
+                shadow: '#38bdf8',
+                soft: '#e0f2fe',
+                gradient: 'linear-gradient(135deg, #0ea5e9, #2563eb)'
+            },
+            {
+                id: 'soma',
+                num: '02',
+                titlePT: 'Soma e Adição',
+                titleEN: 'Addition & Plus',
+                desc: 'Aprenda a juntar, somar quantidades e resolver continhas divertidas!',
+                level: '⭐ Nível 2',
+                symbol: '+',
+                svgKey: 'soma',
+                url: 'https://espaco-liberdade.github.io/matematicabilinguesoma',
+                accent: '#059669',
+                border: '#6ee7b7',
+                shadow: '#10b981',
+                soft: '#d1fae5',
+                gradient: 'linear-gradient(135deg, #10b981, #059669)'
+            },
+            {
+                id: 'subtracao',
+                num: '03',
+                titlePT: 'Subtração',
+                titleEN: 'Subtraction & Minus',
+                desc: 'Descubra como tirar, diminuir e encontrar o que sobrou!',
+                level: '⭐⭐ Nível 3',
+                symbol: '−',
+                svgKey: 'subtracao',
+                url: 'https://espaco-liberdade.github.io/matematicabilinguesubtracao',
+                accent: '#e11d48',
+                border: '#fda4af',
+                shadow: '#f43f5e',
+                soft: '#ffe4e6',
+                gradient: 'linear-gradient(135deg, #f43f5e, #e11d48)'
+            },
+            {
+                id: 'multiplicacao',
+                num: '04',
+                titlePT: 'Multiplicação',
+                titleEN: 'Multiplication',
+                desc: 'Domine os grupos iguais, o sinal de vezes e a tabuada mágica!',
+                level: '⭐⭐ Nível 4',
+                symbol: '×',
+                svgKey: 'multiplicacao',
+                url: 'https://espaco-liberdade.github.io/matematicabilinguemultiplicacao',
+                accent: '#7c3aed',
+                border: '#c4b5fd',
+                shadow: '#8b5cf6',
+                soft: '#ede9fe',
+                gradient: 'linear-gradient(135deg, #8b5cf6, #6d28d9)'
+            },
+            {
+                id: 'divisao',
+                num: '05',
+                titlePT: 'Divisão',
+                titleEN: 'Division',
+                desc: 'Aprenda a repartir e compartilhar em partes iguaizinhas!',
+                level: '⭐⭐⭐ Nível 5',
+                symbol: '÷',
+                svgKey: 'divisao',
+                url: 'https://espaco-liberdade.github.io/matematicabilinguedivisao',
+                accent: '#ea580c',
+                border: '#fdba74',
+                shadow: '#f97316',
+                soft: '#ffedd5',
+                gradient: 'linear-gradient(135deg, #f97316, #ea580c)'
+            },
+            {
+                id: 'porcentagem',
+                num: '06',
+                titlePT: 'Noções de Porcentagem',
+                titleEN: 'Percentage Basics',
+                desc: 'Entenda de um jeito visual e fácil o que significa 10%, 50% e 100%!',
+                level: '⭐⭐⭐ Nível 6',
+                symbol: '%',
+                svgKey: 'porcentagem',
+                url: 'https://espaco-liberdade.github.io/matematicabilingueporcentagem',
+                accent: '#db2777',
+                border: '#f9a8d4',
+                shadow: '#ec4899',
+                soft: '#fce7f3',
+                gradient: 'linear-gradient(135deg, #ec4899, #be185d)'
+            },
+            {
+                id: 'regrade3',
+                num: '07',
+                titlePT: 'Regra de 3',
+                titleEN: 'Rule of Three',
+                desc: 'Resolva desafios do dia a dia descobrindo o valor escondido X!',
+                level: '⭐⭐⭐⭐ Nível 7',
+                symbol: 'X',
+                svgKey: 'regrade3',
+                url: 'https://espaco-liberdade.github.io/matematicabilingueregrade3',
+                accent: '#4338ca',
+                border: '#a5b4fc',
+                shadow: '#6366f1',
+                soft: '#e0e7ff',
+                gradient: 'linear-gradient(135deg, #6366f1, #4338ca)'
+            },
+            {
+                id: 'geometria',
+                num: '08',
+                titlePT: 'Noções de Geometria',
+                titleEN: 'Geometry Basics',
+                desc: 'Explore formas geométricas, lados, ângulos e figuras espaciais!',
+                level: '⭐⭐⭐⭐ Nível 8',
+                symbol: '△',
+                svgKey: 'geometria',
+                url: 'https://espaco-liberdade.github.io/matematicabilinguegeometria',
+                accent: '#0d9488',
+                border: '#5eead4',
+                shadow: '#14b8a6',
+                soft: '#ccfbf1',
+                gradient: 'linear-gradient(135deg, #14b8a6, #0f766e)'
+            }
+        ];
+
+        /* =====================================================================
+           3. MOTOR DE ÁUDIO BILÍNGUE (WEB SPEECH + WEB AUDIO POP)
+           ===================================================================== */
+        let audioCtx = null;
+        let allVoices = [];
+        let speechSlowMode = false;
+        let speechTimeout = null;
+        let toastTimer = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {}
+        }
+
+        function playPop() {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gn = audioCtx.createGain();
+                osc.connect(gn);
+                gn.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(540, now);
+                osc.frequency.exponentialRampToValueAtTime(860, now + 0.08);
+                gn.gain.setValueAtTime(0.18, now);
+                gn.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } catch (e) {}
+        }
+
+        function scoreVoice(v, target) {
+            const name = (v.name || '').toLowerCase();
+            const lang = (v.lang || '').toLowerCase();
+            if (!lang.startsWith(target)) return -100;
+            let score = 0;
+            if (target === 'en') {
+                if (lang === 'en-us' || lang === 'en_us') score += 40;
+                if (name.includes('natural') || name.includes('neural') || name.includes('enhanced') || name.includes('premium')) score += 50;
+                if (name.includes('google us english') || name.includes('samantha') || name.includes('ava') || name.includes('aria')) score += 45;
+            } else {
+                if (lang === 'pt-br' || lang === 'pt_br') score += 50;
+                if (name.includes('natural') || name.includes('neural') || name.includes('google português')) score += 45;
+                if (name.includes('luciana') || name.includes('francisca')) score += 40;
+            }
+            return score;
+        }
+
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                allVoices = window.speechSynthesis.getVoices() || [];
+            }
+        }
+
+        function getBestVoice(prefix) {
+            if (allVoices.length === 0) loadVoices();
+            const ranked = allVoices.filter(v => scoreVoice(v, prefix) > 0).sort((a, b) => scoreVoice(b, prefix) - scoreVoice(a, prefix));
+            return ranked[0] || null;
+        }
+
+        function speakSequence(items, btnEl = null) {
+            if (!('speechSynthesis' in window) || !items.length) return;
+            clearTimeout(speechTimeout);
+            window.speechSynthesis.cancel();
+            if (btnEl) btnEl.classList.add('speaking');
+
+            const runNext = (index) => {
+                if (index >= items.length) {
+                    if (btnEl) btnEl.classList.remove('speaking');
+                    return;
+                }
+                const item = items[index];
+                speechTimeout = setTimeout(() => {
+                    const utt = new SpeechSynthesisUtterance(item.text);
+                    window._activeUtterance = utt;
+                    const isEn = item.lang.startsWith('en');
+                    const voice = getBestVoice(isEn ? 'en' : 'pt');
+                    if (voice) {
+                        utt.voice = voice;
+                        utt.lang = voice.lang;
+                    } else {
+                        utt.lang = item.lang;
+                    }
+                    utt.rate = isEn ? (speechSlowMode ? 0.72 : 0.88) : (speechSlowMode ? 0.78 : 0.94);
+                    utt.pitch = 1.03;
+                    utt.onend = () => runNext(index + 1);
+                    utt.onerror = () => {
+                        if (btnEl) btnEl.classList.remove('speaking');
+                    };
+                    window.speechSynthesis.speak(utt);
+                }, index === 0 ? 40 : 180);
+            };
+            runNext(0);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-pill');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        window.speakWelcome = function() {
+            playPop();
+            showToast('🔊 Bem-vindo à Matemática Bilíngue!');
+            speakSequence([
+                { text: 'Bem-vindo à Matemática Bilíngue da Casa Bilíngue Kids! Escolha uma aula para brincar e aprender!', lang: 'pt-BR' },
+                { text: 'Welcome to Bilingual Math! Choose a lesson and have fun!', lang: 'en-US' }
+            ]);
+        };
+
+        window.toggleSpeechSpeed = function() {
+            playPop();
+            speechSlowMode = !speechSlowMode;
+            const btn = document.getElementById('speed-toggle-btn');
+            btn.innerHTML = speechSlowMode ? '<span>🐢</span> Voz: Devagar' : '<span>🐰</span> Voz: Normal';
+            showToast(speechSlowMode ? '🐢 Áudio bem devagar ativado!' : '🐰 Áudio na velocidade normal!');
+        };
+
+        window.speakLesson = function(event, lessonId, btnEl) {
+            // Impede que o clique no botão de áudio abra o link imediatamente
+            event.preventDefault();
+            event.stopPropagation();
+            playPop();
+
+            const lesson = mathLessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            showToast(`🔊 Aula ${lesson.num}: ${lesson.titlePT} • ${lesson.titleEN}`);
+            speakSequence([
+                { text: `Aula ${parseInt(lesson.num, 10)}: ${lesson.titlePT}!`, lang: 'pt-BR' },
+                { text: lesson.titleEN, lang: 'en-US' }
+            ], btnEl);
+        };
+
+        window.rememberLessonClick = function(lessonId) {
+            try {
+                localStorage.setItem('cbk_math_last_lesson', lessonId);
+            } catch (e) {}
+        };
+
+        /* =====================================================================
+           4. RENDERIZAÇÃO DOS 8 QUADRADÕES DE AULAS
+           ===================================================================== */
+        function renderMathMenu() {
+            const grid = document.getElementById('math-grid');
+            if (!grid) return;
+
+            let lastVisited = '';
+            try {
+                lastVisited = localStorage.getItem('cbk_math_last_lesson') || '';
+            } catch (e) {}
+
+            grid.innerHTML = mathLessons.map(lesson => {
+                const isLast = lastVisited === lesson.id;
+                return `
+                    <a href="${lesson.url}"
+                       onclick="rememberLessonClick('${lesson.id}')"
+                       data-symbol="${lesson.symbol}"
+                       class="math-tile-card group"
+                       style="--tile-accent: ${lesson.accent}; --tile-border: ${lesson.border}; --tile-shadow: ${lesson.shadow}; --tile-soft: ${lesson.soft}; --tile-gradient: ${lesson.gradient};">
+
+                        ${isLast ? '<span class="last-visited-pill">⭐ Última aula aberta</span>' : ''}
+
+                        <!-- Topo do Quadradão: Número da Aula + Botão de Áudio -->
+                        <div class="flex items-center justify-between gap-2 pt-2 relative z-10">
+                            <span class="kids-font font-bold text-sm px-3 py-1 rounded-full text-white shadow-sm" style="background: var(--tile-gradient);">
+                                Aula ${lesson.num}
+                            </span>
+                            <button type="button"
+                                    onclick="speakLesson(event, '${lesson.id}', this)"
+                                    class="tile-audio-btn"
+                                    title="Ouvir nome da aula em Português e Inglês"
+                                    aria-label="Ouvir ${lesson.titlePT}">
+                                🔊
+                            </button>
+                        </div>
+
+                        <!-- Centro do Quadradão: Ilustração SVG + Títulos Bilíngues -->
+                        <div class="text-center my-2 relative z-10 flex-1 flex flex-col justify-center">
+                            <div class="tile-icon-ring">
+                                ${LESSON_SVGS[lesson.svgKey]}
+                            </div>
+
+                            <h2 class="kids-font text-2xl font-bold leading-tight mb-1" style="color: var(--tile-accent);">
+                                ${lesson.titlePT}
+                            </h2>
+
+                            <div class="inline-block mx-auto px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide mb-2.5" style="background-color: var(--tile-soft); color: var(--tile-accent);">
+                                🇺🇸 ${lesson.titleEN}
+                            </div>
+
+                            <p class="text-xs sm:text-[13px] text-slate-600 font-medium leading-relaxed px-1">
+                                ${lesson.desc}
+                            </p>
+                        </div>
+
+                        <!-- Rodapé do Quadradão: Nível + Botão Começar -->
+                        <div class="pt-3 relative z-10">
+                            <div class="text-center text-[11px] font-bold text-slate-400 mb-2">
+                                ${lesson.level}
+                            </div>
+                            <div class="tile-cta">
+                                <span>Abrir Aula</span>
+                                <span>➜</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        window.addEventListener('load', () => {
+            renderMathMenu();
+            setTimeout(loadVoices, 400);
+            document.body.addEventListener('pointerdown', initAudio, { once: true });
+        });
+    </script>
+</body>
+</html>
